@@ -1,0 +1,432 @@
+paths:
+  /api/v1/order/offline:
+    get:
+      tags:
+        - Offline Orders
+      summary: Get all offline orders
+      description: >
+        Retrieves a paginated list of offline orders for a given shop or user.
+        Supports filtering by order status, payment status, and date range.
+        Results can be sorted and specific fields can be selected.
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: string
+          required: false
+          description: Page number for pagination
+          example: "1"
+        - in: query
+          name: limit
+          schema:
+            type: string
+          required: false
+          description: Number of records per page
+          example: "10"
+        - in: query
+          name: shopId
+          schema:
+            type: string
+          required: false
+          description: Filter orders by Shop ID
+          example: "6878a2b961c32e6cb0182f7f"
+        - in: query
+          name: userId
+          schema:
+            type: string
+          required: false
+          description: Filter orders by User ID
+          example: "6900b8197ba07ff56a10e758"
+        - in: query
+          name: orderStatus
+          schema:
+            type: string
+            enum: [ORDER_PLACED, CANCELLED, DELIVERED]
+          required: false
+          description: Filter by order status
+          example: "DELIVERED"
+        - in: query
+          name: paymentStatus
+          schema:
+            type: string
+            enum: [PENDING, COMPLETED]
+          required: false
+          description: Filter by payment status
+          example: "COMPLETED"
+        - in: query
+          name: startDate
+          schema:
+            type: string
+            format: date-time
+          required: false
+          description: Filter orders created after this date
+          example: "2025-10-01T00:00:00.000Z"
+        - in: query
+          name: endDate
+          schema:
+            type: string
+            format: date-time
+          required: false
+          description: Filter orders created before this date
+          example: "2025-10-30T23:59:59.000Z"
+        - in: query
+          name: sortBy
+          schema:
+            type: string
+          required: false
+          description: Field to sort results by
+          example: "createdAt"
+        - in: query
+          name: sortOrder
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+          required: false
+          description: Sort order direction
+          example: "desc"
+        - in: query
+          name: fields
+          schema:
+            type: string
+          required: false
+          description: Comma-separated list of fields to include in the response
+          example: "horderId,totalAmount,orderStatus,createdAt"
+      responses:
+        200:
+          description: Offline orders fetched successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  statusCode:
+                    type: integer
+                    example: 200
+                  message:
+                    type: string
+                    example: "Orders Fetched Successfully"
+                  data:
+                    type: object
+                    properties:
+                      result:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            _id:
+                              type: string
+                              example: "6902d2c9cfb51b41d58e7123"
+                            correlationId:
+                              type: string
+                              example: "order-1752996214410-7gll34"
+                            snowflakeId:
+                              type: integer
+                              example: 242118351654834180
+                            horderId:
+                              type: string
+                              example: "OFF-251030-SJ8GP728"
+                            userId:
+                              type: string
+                              example: "6900b8197ba07ff56a10e758"
+                            shopId:
+                              type: string
+                              example: "6878a2b961c32e6cb0182f7f"
+                            cartId:
+                              type: string
+                              example: "6902ce1a7fe8a635e5e3e919"
+                            items:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  productId:
+                                    type: string
+                                    example: "690216b18e98516337a22b14"
+                                  variantId:
+                                    type: string
+                                    example: "690216b18e98516337a22b17"
+                                  productName:
+                                    type: string
+                                    example: "iPhone 15 Pro"
+                                  productImage:
+                                    type: string
+                                    example: "https://example.com/image1.jpg"
+                                  quantity:
+                                    type: integer
+                                    example: 2
+                                  unitPrice:
+                                    type: number
+                                    example: 999
+                                  totalPrice:
+                                    type: number
+                                    example: 1998
+                                  productDiscount:
+                                    type: number
+                                    example: 0
+                            totalItems:
+                              type: integer
+                              example: 2
+                            totalPrice:
+                              type: number
+                              example: 1998
+                            discountAmount:
+                              type: number
+                              example: 0
+                            totalAmount:
+                              type: number
+                              example: 1998
+                            couponCode:
+                              type: string
+                              nullable: true
+                              example: null
+                            paymentMode:
+                              type: string
+                              example: "CASH"
+                            paymentStatus:
+                              type: string
+                              enum: [PENDING, COMPLETED]
+                              example: "COMPLETED"
+                            posMetadata:
+                              type: object
+                              properties:
+                                cashierId:
+                                  type: string
+                                  nullable: true
+                                  example: null
+                                terminalId:
+                                  type: string
+                                  nullable: true
+                                  example: null
+                                walkInCustomerName:
+                                  type: string
+                                  nullable: true
+                                  example: null
+                                invoiceNumber:
+                                  type: string
+                                  nullable: true
+                                  example: null
+                                remarks:
+                                  type: string
+                                  nullable: true
+                                  example: null
+                            orderStatus:
+                              type: string
+                              enum: [ORDER_PLACED, CANCELLED, DELIVERED]
+                              example: "DELIVERED"
+                            createdAt:
+                              type: string
+                              format: date-time
+                              example: "2025-10-30T02:51:53.384Z"
+                            updatedAt:
+                              type: string
+                              format: date-time
+                              example: "2025-10-30T02:51:53.384Z"
+                      count:
+                        type: integer
+                        example: 3
+                      page:
+                        type: integer
+                        example: 1
+                      limit:
+                        type: integer
+                        example: 10
+                      totalPages:
+                        type: integer
+                        example: 1
+        400:
+          description: Invalid query parameters or bad request
+
+    post:
+      tags:
+        - Offline Orders
+      summary: Create an offline order
+      description: >
+        Creates an offline order directly from an offline cart after verifying stock and deducting inventory.
+        No authentication required — intended for POS or in-store systems.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                correlationId:
+                  type: string
+                  description: Unique identifier to prevent duplicate order creation
+                  example: "order-1752996214410-7gll32"
+                userId:
+                  type: string
+                  description: ID of the offline user
+                  example: "6900b8197ba07ff56a10e758"
+                cartId:
+                  type: string
+                  description: Offline cart ID linked to this order
+                  example: "6900d64ec71aaad4cabd9bcc"
+                totalAmount:
+                  type: number
+                  description: Final bill total of the order
+                  example: 200
+                paymentMode:
+                  type: string
+                  enum: [CASH, CARD, UPI, WALLET]
+                  description: Payment mode used at POS
+                  example: CASH
+                paymentStatus:
+                  type: string
+                  enum: [PENDING, COMPLETED, FAILED]
+                  description: Payment status of the order
+                  example: COMPLETED
+                cashierId:
+                  type: string
+                  description: Cashier handling the order (optional)
+                  example: "cashier_01"
+                terminalId:
+                  type: string
+                  description: POS terminal identifier (optional)
+                  example: "terminal_7"
+                walkInCustomerName:
+                  type: string
+                  description: Name of the walk-in customer (optional)
+                  example: "John Doe"
+                invoiceNumber:
+                  type: string
+                  description: Custom invoice or bill number (optional)
+                  example: "INV-2025-001"
+                remarks:
+                  type: string
+                  description: Additional remarks or comments (optional)
+                  example: "Customer requested extra packaging"
+              required:
+                - correlationId
+                - userId
+                - cartId
+                - totalAmount
+              additionalProperties: false
+      responses:
+        '201':
+          description: Offline order created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  statusCode:
+                    type: integer
+                    example: 201
+                  message:
+                    type: string
+                    example: Order Created
+                  data:
+                    type: object
+                    properties:
+                      _id:
+                        type: string
+                        example: "6900d6bf9cbd5c1880f64538"
+                      correlationId:
+                        type: string
+                        example: "order-1752996214410-7gll32"
+                      horderId:
+                        type: string
+                        example: "OFF-251028-FEB4QY9S"
+                      userId:
+                        type: string
+                        example: "6900b8197ba07ff56a10e758"
+                      shopId:
+                        type: string
+                        example: "6878a2b961c32e6cb0182f7f"
+                      cartId:
+                        type: string
+                        example: "6900d64ec71aaad4cabd9bcc"
+                      items:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            productId:
+                              type: string
+                              example: "6900b227e294af4a85e6d5ac"
+                            variantId:
+                              type: string
+                              example: "6900b227e294af4a85e6d5ae"
+                            productName:
+                              type: string
+                              example: "Dolo 650"
+                            productImage:
+                              type: string
+                              example: "https://d19jsts3z3tjpv.cloudfront.net/PRODUCT/190c1fcb-2d65-4321-a6f2-190893973ccb-1761653026909.jpg"
+                            quantity:
+                              type: integer
+                              example: 2
+                            unitPrice:
+                              type: number
+                              example: 100
+                            totalPrice:
+                              type: number
+                              example: 200
+                            productDiscount:
+                              type: number
+                              example: 0
+                      totalItems:
+                        type: integer
+                        example: 2
+                      totalPrice:
+                        type: number
+                        example: 200
+                      discountAmount:
+                        type: number
+                        example: 0
+                      totalAmount:
+                        type: number
+                        example: 200
+                      couponCode:
+                        type: string
+                        nullable: true
+                        example: null
+                      paymentMode:
+                        type: string
+                        example: CASH
+                      paymentStatus:
+                        type: string
+                        example: COMPLETED
+                      posMetadata:
+                        type: object
+                        properties:
+                          cashierId:
+                            type: string
+                            example: null
+                          terminalId:
+                            type: string
+                            example: null
+                          walkInCustomerName:
+                            type: string
+                            example: null
+                          invoiceNumber:
+                            type: string
+                            example: null
+                          remarks:
+                            type: string
+                            example: null
+                      orderStatus:
+                        type: string
+                        example: DELIVERED
+                      createdAt:
+                        type: string
+                        format: date-time
+                        example: "2025-10-28T14:44:15.178Z"
+                      updatedAt:
+                        type: string
+                        format: date-time
+                        example: "2025-10-28T14:44:15.178Z"
+        '400':
+          description: Invalid payload or validation error
+        '404':
+          description: Cart or shop not found
+        '500':
+          description: Internal server error

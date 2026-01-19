@@ -1,0 +1,1021 @@
+paths:
+  /api/v1/order:
+    post:
+      summary: Create a new order
+      tags:
+        - Orders
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOrderInput"
+      responses:
+        "201":
+          description: Order created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  statusCode:
+                    type: integer
+                    example: 201
+                  message:
+                    type: string
+                    example: Order Created
+                  data:
+                    $ref: "#/components/schemas/Order"
+        "400":
+          description: Bad Request - Invalid Product
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  statusCode:
+                    type: integer
+                    example: 400
+                  message:
+                    type: string
+                    example: Some products are not available.
+                  data:
+                    type: object
+                    properties:
+                      unavailableItems:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            product:
+                              type: object
+                              properties:
+                                _id:
+                                  type: string
+                                  example: 685df03ed0122a5be3854906
+                            variant:
+                              type: object
+                              properties:
+                                _id:
+                                  type: string
+                                  example: 685ebf0624a538a7581cadef
+                            stockQuantity:
+                              type: integer
+                              example: 0
+                            sellingPrice:
+                              type: number
+                              nullable: true
+                              example: null
+                            costPrice:
+                              type: number
+                              nullable: true
+                              example: null
+                            available:
+                              type: boolean
+                              example: false
+                            missing:
+                              type: boolean
+                              example: true
+
+    get:
+      summary: Get all orders (Admin)
+      description: Retrieves all orders with optional filters such as userId, shopId, date range, orderStatus, and paymentStatus. Supports pagination.
+      tags:
+        - Orders
+      parameters:
+        - in: query
+          name: userId
+          schema:
+            type: string
+          description: Filter by user ID
+        - in: query
+          name: shopId
+          schema:
+            type: string
+          description: Filter by shop ID
+        - in: query
+          name: orderStatus
+          schema:
+            type: string
+          description: Filter by order status (e.g., pending, confirmed)
+        - in: query
+          name: paymentStatus
+          schema:
+            type: string
+          description: Filter by payment status (e.g., pending, completed)
+        - in: query
+          name: isDeleted
+          schema:
+            type: boolean
+          description: Filter by deletion status
+          example: false
+        - in: query
+          name: startDate
+          schema:
+            type: string
+            format: date
+          description: Start of date range (inclusive)
+        - in: query
+          name: endDate
+          schema:
+            type: string
+            format: date
+          description: End of date range (inclusive)
+        - in: query
+          name: page
+          schema:
+            type: integer
+          description: Page number for pagination
+          example: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+          description: Number of items per page
+          example: 10
+        - in: query
+          name: sortBy
+          schema:
+            type: string
+            default: createdAt
+          required: false
+          description: Field to sort by (e.g., createdAt, amount, etc.)
+        - in: query
+          name: sortOrder
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+          required: false
+          description: Sort order - ascending or descending
+      responses:
+        "200":
+          description: List of all orders with pagination metadata
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  statusCode:
+                    type: integer
+                    example: 200
+                  message:
+                    type: string
+                    example: Orders Fetched Successfully
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Order"
+                  meta:
+                    type: object
+                    properties:
+                      total:
+                        type: integer
+                        example: 50
+                      page:
+                        type: integer
+                        example: 1
+                      limit:
+                        type: integer
+                        example: 10
+                      totalPages:
+                        type: integer
+                        example: 5
+
+  /api/v1/order/user/{userId}:
+    get:
+      summary: Get user orders
+      tags:
+        - Orders
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+          example: user-002
+        - in: query
+          name: page
+          schema:
+            type: integer
+        - in: query
+          name: limit
+          schema:
+            type: integer
+        - in: query
+          name: orderStatus
+          schema:
+            type: string
+            enum: [PENDING, ORDER_PLACED, ORDER_CONFIRMED, CANCELLED_BY_USER, CANCELLED_BY_STORE, CANCELLED_BY_SYSTEM, CANCELLED_AFTER_PICKUP, DELIVERED, RETURN_REQUESTED, RETURN_COMPLETED, EXPIRED]
+        - in: query
+          name: paymentStatus
+          schema:
+            type: string
+            enum: [PENDING, COMPLETED, FAILED, EXPIRED, REFUND_INITIATED, REFUND_COMPLETED, NOT_REQUIRED, PENDING_AT_DOOR]
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [PAYMENT_PENDING, PAYMENT_FAILED, ORDER_PLACED, ORDER_CONFIRMED, STORE_ACCEPTED, PREPARING_ORDER, READY_FOR_PICKUP, DELIVERY_ARRIVED_STORE, DELIVERY_PICKED, IN_TRANSIT, DELIVERY_ARRIVED_USER, DELIVERY_FAILED, DELIVERED]
+      responses:
+        "200":
+          description: List of user orders
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  statusCode:
+                    type: integer
+                    example: 200
+                  message:
+                    type: string
+                    example: Orders Fetched Sucessfully
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Order"
+
+  /api/v1/order/shop/{shopId}:
+    get:
+      summary: Get shop orders
+      tags:
+        - Orders
+      parameters:
+        - in: path
+          name: shopId
+          required: true
+          schema:
+            type: string
+          example: 66507a3c2f3d5e1b74a9c123
+        - in: query
+          name: page
+          schema:
+            type: integer
+        - in: query
+          name: limit
+          schema:
+            type: integer
+        - in: query
+          name: startDate
+          schema:
+            type: string
+            format: date-time
+          example: "2024-01-01T00:00:00Z"
+        - in: query
+          name: endDate
+          schema:
+            type: string
+            format: date-time
+          example: "2024-12-31T23:59:59Z"
+        - in: query
+          name: sortBy
+          schema:
+            type: string
+          example: createdAt
+        - in: query
+          name: sortOrder
+          schema:
+            type: string
+            enum: [asc, desc]
+          example: desc
+        - in: query
+          name: orderStatus
+          schema:
+            type: string
+            enum: [PENDING, ORDER_PLACED, ORDER_CONFIRMED, CANCELLED_BY_USER, CANCELLED_BY_STORE, CANCELLED_BY_SYSTEM, CANCELLED_AFTER_PICKUP, DELIVERED, RETURN_REQUESTED, RETURN_COMPLETED, EXPIRED]
+        - in: query
+          name: paymentStatus
+          schema:
+            type: string
+            enum: [PENDING, COMPLETED, FAILED, EXPIRED, REFUND_INITIATED, REFUND_COMPLETED, NOT_REQUIRED, PENDING_AT_DOOR]
+        - in: query
+          name: storeStatus
+          schema:
+            type: string
+            enum: [STORE_ACCEPTED, PREPARING_ORDER, READY_FOR_PICKUP, STORE_ASSIGNED]
+        - in: query
+          name: deliveryStatus
+          schema:
+            type: string
+            enum: [DELIVERY_PENDING, DELIVERY_ASSIGNED, DELIVERY_ARRIVED_STORE, DELIVERY_PICKED, IN_TRANSIT, DELIVERY_ARRIVED_USER, DELIVERY_FAILED]
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [PAYMENT_PENDING, PAYMENT_FAILED, ORDER_PLACED, ORDER_CONFIRMED, STORE_ACCEPTED, PREPARING_ORDER, READY_FOR_PICKUP, DELIVERY_ARRIVED_STORE, DELIVERY_PICKED, IN_TRANSIT, DELIVERY_ARRIVED_USER, DELIVERY_FAILED, DELIVERED]
+      responses:
+        "200":
+          description: List of user orders
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  statusCode:
+                    type: integer
+                    example: 200
+                  message:
+                    type: string
+                    example: Orders Fetched Sucessfully
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Order"
+
+  /api/v1/order/{orderId}:
+    get:
+      summary: Get order by ID
+      tags:
+        - Orders
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Order Object
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  statusCode:
+                    type: integer
+                    example: 200
+                  message:
+                    type: string
+                    example: Order Fetched Sucessfully
+                  data:
+                    $ref: "#/components/schemas/Order"
+        "404":
+          description: Order not found
+
+    patch:
+      summary: Update order
+      tags:
+        - Orders
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateOrderInput"
+      responses:
+        "200":
+          description: Order updated successfully
+
+    delete:
+      summary: Delete order
+      tags:
+        - Orders
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Order deleted successfully
+
+  /api/v1/order/{orderId}/feedback:
+    patch:
+      tags:
+        - Orders
+      summary: Add feedback for an order
+      description: >
+        Allows a user to submit feedback for rider, shop, and products after an order is delivered.
+        - Rider and shop feedback are optional.
+        - Product feedback supports multiple entries.
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          description: ID of the order
+          schema:
+            type: string
+            example: "64bde705ebf3a2cfb6d7b019"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                riderFeedback:
+                  type: object
+                  properties:
+                    rating:
+                      type: number
+                      format: float
+                      minimum: 0
+                      maximum: 5
+                      example: 4.5
+                    review:
+                      type: string
+                      minLength: 3
+                      maxLength: 1000
+                      example: "The rider was punctual and polite."
+                  required:
+                    - rating
+                shopFeedback:
+                  type: object
+                  properties:
+                    rating:
+                      type: number
+                      format: float
+                      minimum: 0
+                      maximum: 5
+                      example: 5
+                    review:
+                      type: string
+                      minLength: 3
+                      maxLength: 1000
+                      example: "The shop packaged the items really well."
+                  required:
+                    - rating
+                productFeedback:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      rating:
+                        type: number
+                        format: float
+                        minimum: 0
+                        maximum: 5
+                        example: 4
+                      productId:
+                        type: string
+                        example: "64bde705ebf3a2cfb6d7b022"
+                        description: Valid product ObjectId
+                      variantId:
+                        type: string
+                        nullable: true
+                        example: "64bde705ebf3a2cfb6d7b033"
+                        description: Optional variant ObjectId
+                      review:
+                        type: string
+                        minLength: 3
+                        maxLength: 1000
+                        example: "Product quality was excellent."
+                      images:
+                        type: array
+                        items:
+                          type: string
+                        example: ["https://example.com/image1.jpg", "https://example.com/image2.jpg"]
+                    required:
+                      - rating
+                      - productId
+              additionalProperties: false
+      responses:
+        200:
+          description: Feedback saved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  statusCode:
+                    type: integer
+                    example: 200
+                  message:
+                    type: string
+                    example: "Your feedback has been saved — thanks for helping us improve!"
+        401:
+          description: Unauthorized — user must be logged in
+        404:
+          description: Order not found
+        409:
+          description: Feedback cannot be added because order is not delivered
+        500:
+          description: Internal server error
+
+  /api/v1/order/verify-otp:
+    post:
+      summary: Verify an order with OTP
+      description: Verifies an order delivery using a one-time password (OTP).
+      tags:
+        - Orders
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyOtpInput"
+            example:
+              riderId: "68010e03812d96774c0deb5a"
+              orderId: "68010e03812d96774c0deb5a"
+              application: "SHOP"
+              otp: "1234"
+      responses:
+        "200":
+          description: OTP verified successfully and order confirmed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  statusCode:
+                    type: integer
+                    example: 200
+                  message:
+                    type: string
+                    example: OTP Verified Successfully
+        "400":
+          description: Invalid OTP or missing required fields
+        "401":
+          description: Unauthorized — rider not allowed
+        "404":
+          description: Order not found
+        "409":
+          description: OTP verification failed due to mismatch
+        "500":
+          description: Internal server error
+
+  /api/v1/order/cancel:
+    post:
+      tags:
+        - Orders
+      summary: Cancel an order
+      description: >
+        Allows cancelling an order by a user, admin, system, store, or delivery.
+        Optionally, you can provide a cancellation reason.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                orderId:
+                  type: string
+                  description: ID of the order to cancel
+                  example: "64bde705ebf3a2cfb6d7b019"
+                cancelledBy:
+                  type: string
+                  enum:
+                    - admin
+                    - system
+                    - store
+                    - delivery
+                    - user
+                  description: Who is performing the cancellation
+                  example: "user"
+                updatePayload:
+                  type: object
+                  description: Optional payload for additional updates
+                  properties:
+                    cancellationReason:
+                      type: string
+                      description: Reason for cancelling the order
+                      minLength: 3
+                      example: "Customer requested cancellation"
+              required:
+                - orderId
+                - cancelledBy
+              additionalProperties: false
+      responses:
+        200:
+          description: Order cancelled successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  statusCode:
+                    type: integer
+                    example: 200
+                  message:
+                    type: string
+                    example: "Order Cancelled Successfully"
+        400:
+          description: Invalid request payload or missing fields
+
+  /api/v1/order/{orderId}/delay:
+    post:
+      tags:
+        - Orders
+      summary: Add a delay to an order
+      description: >
+        Allows a shop (or system/admin) to report a delay for an order.
+        Extra time in minutes is added to the order’s preparation timeline.
+        Optionally, a reason can be provided.
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            type: string
+            minLength: 24
+            maxLength: 24
+          description: ID of the order to delay
+          example: "64bde705ebf3a2cfb6d7b019"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                extraTime:
+                  type: integer
+                  minimum: 1
+                  description: Extra time needed in minutes
+                  example: 15
+                reason:
+                  type: string
+                  description: Reason for delay
+                  minLength: 3
+                  example: "Kitchen equipment issue"
+              required:
+                - extraTime
+              additionalProperties: false
+      responses:
+        200:
+          description: Order delay added successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  statusCode:
+                    type: integer
+                    example: 200
+                  message:
+                    type: string
+                    example: "Order Delay Added Successfully"
+                  data:
+                    type: object
+                    properties:
+                      orderId:
+                        type: string
+                        example: "64bde705ebf3a2cfb6d7b019"
+                      shopId:
+                        type: string
+                        example: "64bde705ebf3a2cfb6d7b020"
+                      extraTime:
+                        type: integer
+                        example: 15
+                      delayStartAt:
+                        type: string
+                        format: date-time
+                        example: "2025-10-01T12:30:00.000Z"
+                      expectedReadyAt:
+                        type: string
+                        format: date-time
+                        example: "2025-10-01T12:45:00.000Z"
+                      reason:
+                        type: string
+                        example: "Kitchen equipment issue"
+                      createdBy:
+                        type: object
+                        properties:
+                          type:
+                            type: string
+                            enum: [shop, system, admin]
+                            example: "shop"
+                          id:
+                            type: string
+                            example: "shop123"
+        400:
+          description: Invalid request payload or missing fields
+
+
+components:
+  schemas:
+    CreateOrderInput:
+      type: object
+      required:
+        - correlationId
+        - userId
+        - shopId
+        - cartId
+        - addressId
+        - totalAmount
+      properties:
+        correlationId:
+          type: string
+          example: order-12345-abcd23
+        userId:
+          type: string
+        shopId:
+          type: string
+        cartId:
+          type: string
+        addressId:
+          type: string
+        buyerNote:
+          type: string
+        totalAmount:
+          type: number
+          example: 40.12
+
+    UpdateOrderInput:
+      type: object
+      properties:
+        status:
+          type: string
+          example: confirmed
+        buyerNote:
+          type: string
+          example: Leave at door.
+
+    Order:
+      type: object
+      properties:
+        _id:
+          type: string
+        correlationId:
+          type: string
+        userId:
+          type: string
+        shopId:
+          type: string
+        cartId:
+          type: string
+        shopMetadata:
+          type: object
+          properties:
+            shopName:
+              type: string
+            location:
+              type: object
+              properties:
+                coordinates:
+                  type: array
+                  items:
+                    type: number
+                houseNo:
+                  type: string
+                buildingBlock:
+                  type: string
+                landmark:
+                  type: string
+                area:
+                  type: string
+                city:
+                  type: string
+                state:
+                  type: string
+                pincode:
+                  type: string
+            shopAddress:
+              type: object
+              properties:
+                houseNo:
+                  type: string
+                buildingBlock:
+                  type: string
+                landmark:
+                  type: string
+                area:
+                  type: string
+                city:
+                  type: string
+                state:
+                  type: string
+                pincode:
+                  type: string
+        addressId:
+          type: string
+        addressMetadata:
+          type: object
+          properties:
+            phone:
+              type: string
+              nullable: true
+            shopOrBuildingNo:
+              type: string
+            floor:
+              type: string
+            city:
+              type: string
+            state:
+              type: string
+            pincode:
+              type: string
+            country:
+              type: string
+              nullable: true
+            landmark:
+              type: string
+            addressType:
+              type: string
+            location:
+              type: object
+              properties:
+                coordinates:
+                  type: array
+                  items:
+                    type: number
+            user:
+              type: object
+              properties:
+                firstName:
+                  type: string
+                lastName:
+                  type: string
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              productId:
+                type: string
+              variantId:
+                type: string
+                nullable: true
+              productName:
+                type: string
+              productImage:
+                type: string
+              quantity:
+                type: integer
+              unitPrice:
+                type: number
+              totalPrice:
+                type: number
+              productDiscount:
+                type: number
+        coupon:
+          type: object
+          nullable: true
+          properties:
+            couponCode:
+              type: string
+            discountValue:
+              type: number
+            source:
+              type: string
+        couponDiscount:
+          type: number
+        totalDiscount:
+          type: number
+        deliveryFee:
+          type: number
+        platformFee:
+          type: number
+        cartHandlingFee:
+          type: number
+        taxes:
+          type: object
+          properties:
+            taxPercentage:
+              type: number
+            taxAmount:
+              type: number
+        subTotal:
+          type: number
+        totalAmount:
+          type: number
+        paymentMetadata:
+          type: object
+          properties:
+            method:
+              type: string
+            transactionId:
+              type: string
+            currency:
+              type: string
+            gateway:
+              type: string
+        refundDetails:
+          type: object
+          properties:
+            refundedAmount:
+              type: number
+            refundStatus:
+              type: string
+              nullable: true
+        buyerNote:
+          type: string
+        isDeleted:
+          type: boolean
+        notificationSent:
+          type: boolean
+        orderStatus:
+          type: string
+          example: DELIVERED
+        storeStatus:
+          type: string
+          example: READY_FOR_PICKUP
+        deliveryStatus:
+          type: string
+          example: DELIVERY_ARRIVED_USER
+        paymentStatus:
+          type: string
+          example: COMPLETED
+        statusHistory:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+                example: ORDER
+              status:
+                type: string
+              changedBy:
+                type: object
+                properties:
+                  type:
+                    type: string
+              _id:
+                type: string
+              changedAt:
+                type: string
+                format: date-time
+        paymentId:
+          type: string
+        deliveryMetadata:
+          type: object
+          properties:
+            name:
+              type: string
+            profilePhoto:
+              type: string
+            riderId:
+              type: string
+        otps:
+          type: object
+          properties:
+            SHOP:
+              type: string
+            USER:
+              type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        __v:
+          type: integer
+
+
+    VerifyOtpInput:
+      type: object
+      required:
+        - riderId
+        - orderId
+        - application
+        - otp
+      properties:
+        riderId:
+          type: string
+          minLength: 1
+          example: "68010e03812d96774c0deb5a"
+        orderId:
+          type: string
+          minLength: 1
+          example: "68010e03812d96774c0deb5a"
+        application:
+          type: string
+          enum: [SHOP, USER, DELIVERY]
+          example: "SHOP"
+        otp:
+          type: string
+          description: 4 digit OTP code
+          minLength: 4
+          maxLength: 4
+          example: "1234"

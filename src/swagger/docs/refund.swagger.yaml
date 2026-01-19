@@ -1,0 +1,136 @@
+paths:
+  /api/v1/refund/initiate:
+    post:
+      tags:
+        - Refunds
+      summary: Initiate a refund for an order
+      description: >
+        Initiates a refund for a specific order. This endpoint verifies the order, checks payment details,
+        creates a refund record, and triggers the external payment refund API.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - orderId
+              properties:
+                orderId:
+                  type: string
+                  description: Unique ID of the order for which the refund is initiated.
+                  example: "6900d6bf9cbd5c1880f64538"
+                reason:
+                  type: string
+                  description: Reason for initiating the refund.
+                  example: "Customer cancelled order before delivery"
+              additionalProperties: false
+      responses:
+        '201':
+          description: Refund initiated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  statusCode:
+                    type: integer
+                    example: 201
+                  message:
+                    type: string
+                    example: Refund Initiated
+                  data:
+                    type: object
+                    properties:
+                      _id:
+                        type: string
+                        example: "671f09df3ab89a12fc3849a1"
+                      refundId:
+                        type: string
+                        example: "refund_202510311425"
+                      paymentRefundId:
+                        type: string
+                        example: "pay_ref_abc123"
+                      orderId:
+                        type: string
+                        example: "6900d6bf9cbd5c1880f64538"
+                      amount:
+                        type: number
+                        example: 200
+                      reason:
+                        type: string
+                        example: "Customer cancelled before shipment"
+                      refundType:
+                        type: string
+                        enum: [FULL, PARTIAL]
+                        example: "FULL"
+                      status:
+                        type: string
+                        enum: [REFUND_INITIATED, REFUND_COMPLETED, REFUND_FAILED, REFUND_CANCELLED]
+                        example: "REFUND_INITIATED"
+                      initiatedBy:
+                        type: string
+                        example: "SYSTEM"
+                      initiatedAt:
+                        type: string
+                        format: date-time
+                        example: "2025-10-31T08:35:23.123Z"
+                      createdAt:
+                        type: string
+                        format: date-time
+                        example: "2025-10-31T08:35:23.123Z"
+                      updatedAt:
+                        type: string
+                        format: date-time
+                        example: "2025-10-31T08:35:23.123Z"
+        '400':
+          description: Invalid payload or refund initiation failed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  statusCode:
+                    type: integer
+                    example: 400
+                  message:
+                    type: string
+                    example: "Refund API failed: Payment details missing"
+        '404':
+          description: Order not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  statusCode:
+                    type: integer
+                    example: 404
+                  message:
+                    type: string
+                    example: "Order not found"
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  statusCode:
+                    type: integer
+                    example: 500
+                  message:
+                    type: string
+                    example: "Internal Server Error"

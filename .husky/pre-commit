@@ -1,0 +1,4 @@
+
+added_files=$(git diff --name-only --cached --diff-filter=d)
+git add ${added_files}
+npx validate-branch-name

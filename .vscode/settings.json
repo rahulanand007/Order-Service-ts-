@@ -1,0 +1,49 @@
+{
+  "editor.defaultFormatter": "rvest.vs-code-prettier-eslint",
+  "editor.formatOnSave": true,
+  "editor.formatOnPaste": true,
+  "editor.formatOnType": false,
+  "editor.formatOnSaveMode": "modificationsIfAvailable",
+
+  "files.autoSave": "afterDelay",
+  "files.autoSaveDelay": 1000,
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+
+  "vs-code-prettier-eslint.prettierLast": false,
+
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit",
+    "source.organizeImports": "explicit"
+  },
+
+  "cSpell.words": [
+    "commitlint",
+    "dsphere",
+    "FSSAI",
+    "Geospatial",
+    "keyevent",
+    "keyspace",
+    "pincode",
+    "presigner",
+    "Sharma",
+    "Tarun",
+    "uuidv",
+    "zenzop",
+    "zenzopinternational"
+  ],
+  "cSpell.enabledFiletypes": ["prisma"],
+
+  "[json]": {
+    "editor.defaultFormatter": "rvest.vs-code-prettier-eslint"
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "vscode.typescript-language-features"
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "rvest.vs-code-prettier-eslint"
+  },
+  "[prisma]": {
+    "editor.defaultFormatter": "Prisma.prisma"
+  }
+}

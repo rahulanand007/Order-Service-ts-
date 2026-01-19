@@ -1,0 +1,45 @@
+import dotenv from "dotenv";
+import { BrokerTopics } from "./Interfaces/topics";
+dotenv.config();
+
+export const queueTopicMap: Record<string, BrokerTopics[]> = {
+  [process.env.PAYMENT_SUCCESS_ORDER!]: [BrokerTopics.PAYMENT_SUCCESS],
+  [process.env.PAYMENT_FAILED_ORDER!]: [BrokerTopics.PAYMENT_FAILED],
+  [process.env.ORDER_CREATED_PAYMENT!]: [BrokerTopics.ORDER_CREATED],
+  [process.env.ORDER_CONFIRMED_COMMUNICATION!]: [BrokerTopics.ORDER_CONFIRMED],
+  [process.env.ORDER_STORE_ACCEPTED_COMMUNICATION!]: [
+    BrokerTopics.ORDER_STORE_ACCEPTED,
+  ],
+  [process.env.ORDER_STORE_CANCELLED_COMMUNICATION!]:[BrokerTopics.ORDER_STORE_CANCELLED_COMMUNICATION],
+  [process.env.ORDER_USER_CANCELLED_COMMUNICATION!]: [BrokerTopics.ORDER_USER_CANCELLED_COMMUNICATION],
+  [process.env.ORDER_USER_CANCELLED_DELIVERY!]:[BrokerTopics.ORDER_USER_CANCELLED_DELIVERY],
+  [process.env.ORDER_STORE_ACCEPTED_DELIVERY!]: [
+    BrokerTopics.ORDER_STORE_ACCEPTED_DELIVERY,
+  ],
+  [process.env.ORDER_DELIVERY_ASSIGNED_COMMUNICATION!]: [
+    BrokerTopics.ORDER_DELIVERY_ASSIGNED_COMMUNICATION,
+  ],
+  [process.env.ORDER_READY_FOR_PICKUP_COMMUNICATION!]: [
+    BrokerTopics.ORDER_READY_FOR_PICKUP,
+  ],
+  [process.env.ORDER_DELIVERY_PICKED_COMMUNICATION!]: [
+    BrokerTopics.ORDER_DELIVERY_PICKED,
+  ],
+  [process.env.ORDER_CONFIRMED_TO_INVENTORY!]: [BrokerTopics.ORDER_CONFIRMED_TO_INVENTORY],
+  [process.env.ORDER_DELIVERY_ARRIVED_USER_COMMUNICATION!]: [
+    BrokerTopics.ORDER_DELIVERY_ARRIVED_USER,
+  ],
+  [process.env.ORDER_DELIVERY_ARRIVED_STORE_COMMUNICATION!]: [
+    BrokerTopics.ORDER_DELIVERY_ARRIVED_STORE,
+  ],
+  [process.env.ORDER_DELIVERED_COMMUNICATION!]: [BrokerTopics.ORDER_DELIVERED],
+  [process.env.ORDER_SHOP_RATING_SHOP!]: [BrokerTopics.SHOP_RATING],
+  [process.env.ORDER_DELIVERY_AGENT_RATING_DELIVERY!]: [
+    BrokerTopics.DELIVERY_AGENT_RATING,
+  ],
+  [process.env.DELIVERY_RIDER_ASSIGN_ORDER!]: [BrokerTopics.ORDER_DELIVERY_ASSIGNED],
+  [process.env.ORDER_DELIVERED_DELIVERY!]: [BrokerTopics.ORDER_DELIVERED_DELIVERY],
+
+  [process.env.ORDER_USER_FIRST_ORDER_USER!]: [BrokerTopics.ORDER_USER_FIRST_ORDER_USER],
+  [process.env.ORDER_COUPON_RECORD_REDEMPTION_USER!]: [BrokerTopics.ORDER_COUPON_RECORD_REDEMPTION_USER]
+};

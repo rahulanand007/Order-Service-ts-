@@ -1,6 +1,6 @@
-# KKS Order Service
+# Order Service
 
-This is the microservice responsible for handling order management in the KKS system. It supports order creation, inventory reservation, rollback handling, and integration with other services via events and queues.
+This is the microservice responsible for handling order management. It supports order creation, inventory reservation, rollback handling, and integration with other services via events and queues.
 
 ---
 
@@ -20,9 +20,10 @@ MONGO_URI=mongodb://mongo:27017/order_service
 AWS_ACCESS_KEY_ID=your_key
 AWS_SECRET_ACCESS_KEY=your_secret
 AWS_REGION=ap-south-1
-ORDER_EVENT_QUEUE_URL=https://sqs.ap-south-1.amazonaws.com/xyz/order-queue
 
     ✅ Note: When using local MongoDB container, keep MONGO_URI as mongodb://mongo:27017/order_service.
+
+- Run script - npm run script:sqs
 
 3. Start the Service
 
